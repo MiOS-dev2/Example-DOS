@@ -1,9 +1,4 @@
 #define VGA ((volatile unsigned short *)0xB8000)
-#define FB ((volatile unsigned char *)0xA0000)
-extern void print(const char *text);
-extern void putchar(char c);
-void outb(unsigned short port, unsigned char value);
-unsigned char inb(unsigned short port);
 
 unsigned int cursor = 0;
 
@@ -22,6 +17,30 @@ unsigned char inb(unsigned short port)
     );
 
     return value;
+}
+
+void putchar(char c)
+{
+    if (c == '\n')
+    {
+        cursor = (cursor / 80 + 1) * 80;
+    }
+    else if (c == '\b')
+    {
+        if (cursor > 0)
+        {
+            cursor--;
+            VGA[cursor] = 0x0F20;
+        }
+    }
+    else
+    {
+        VGA[cursor] = 0x0F00 | (unsigned char)c;
+        cursor++;
+    }
+
+    if (cursor >= 80 * 25)
+        cursor = 0;
 }
 
 // Брал готовый блок , так как get_key слишком большой в плане char keys
@@ -68,43 +87,68 @@ char get_key(void)
     return 0;
 }
 
+void print(const char* text) {
+    while (*text) {
+        putchar(*text);
+        text++;
+    }
+}
 
+void fastfetch(void) {
+    print("\n");
+    print("EEEEEEE  X   X     AAA    M     M  PPPPPPP  L        EEEEEEE\n");
+    print("E         X X     A   A   MM   MM  P      P L        E\n");
+    print("EEEEEEE    X     AAAAAAA  M M M M  PPPPPPP  L        EEEEEEE\n");
+    print("E         X X    A     A  M  M  M  P        L        E\n");
+    print("EEEEEEE  X   X   A     A  M     M  P        LLLLLLL  EEEEEEE\n");
+    print("\n");
+}
+void cls(void)
+{
+    unsigned int i;
 
-void set_video_mode(unsigned char mode) {
-    __asm__ __volatile__ (
-        "int $0x10"
-        :
-        : "a" (0x0000 | mode)
-    );
+    for (i = 0; i < 80 * 25; i++)
+        VGA[i] = 0x0F20;
+
+    cursor = 0;
+    input_pos = 0;
+}
+
+void reboot(void) {
+    unsigned char value;
+
+    value = inb(0xCF9);
+    outb(0xCF9, (value & 0xF1) | 0x06);
+
+    while (1) {
+
+    }
+}
+
+void panic(void) {
+    unsigned int i;
+
+    for (i = 0; i < 80 * 25; i++)
+        VGA[i] =0x1F20;
+
+    print("!!!KERNEL PANIC!!!\n");
+    print("\n");
+    print("\n");
+    print("kernel panic prototype\n");
+    print("the system will return to its initial position\n");
+    print("\n");
+
+    cursor = 0;
+    input_pos = 0;
 }
 
 void prompt(void) {
-    print("A:/> ");
+    print("example-dos> ");
 }
 
 void outb(unsigned short port, unsigned char value)
 {
     __asm__ __volatile__("outb %0, %1" :: "a"(value), "Nd"(port));
-}
-
-void graphics(void)
-{
-    volatile unsigned char *fb =
-        (volatile unsigned char *)0xA0000;
-
-    unsigned int i;
-
-    for (i = 0; i < 320 * 200; i++)
-    {
-        fb[i] = 0;
-    }
-}
-
-void putpixel(int x, int y, unsigned char color) {
-    if (x < 0 || x >= 320 || y < 0 || y >= 200)
-        return;
-
-    FB[y * 320 + x] = color;
 }
 
 void _start(void)
@@ -114,16 +158,15 @@ void _start(void)
     for (i = 0; i < 80 * 25; i++)
         VGA[i] = 0x0F20;
 
-    graphics();
-
-    print("Welcome to Example DOS!");
-    print(" \n");
-    
     cursor = 0;
     input_pos = 0;
 
     outb(0x3D4, 0x0A);
     outb(0x3D5, 0x20);
+
+    print("Example DOS\n");
+    print("enter 'help' for a full list of commands\n");
+    print(" \n");
 
     prompt();
 

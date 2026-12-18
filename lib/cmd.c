@@ -5,6 +5,7 @@ extern void print(const char *text);
 extern void fastfetch(void);
 extern void cls(void);
 extern void reboot(void);
+extern void panic(void);
 
 void command(void)
 {
@@ -21,8 +22,8 @@ void command(void)
         print("ver - version Example DOS\n");
         print("fastfetch - EXAMPLE\n");
         print("cls - clear display\n");
-        print("echo - echo text\n");
-        print("reboot - reboot system\n");
+        print("reboot - reboot PC\n");
+        print("echo - echo\n");
         print(" \n");
     }
     else if (input[0] == 'a' &&
@@ -61,15 +62,6 @@ void command(void)
     {
         cls();
     }
-    else if (input[0] == 'e' &&
-             input[1] == 'c' &&
-             input[2] == 'h' &&
-             input[3] == 'o' &&
-             (input[4] == ' ' || input[4] == '\0'))
-    {
-        print(input + 5);
-        print("\n");
-    }
     else if (input[0] == 'r' &&
              input[1] == 'e' &&
              input[2] == 'b' &&
@@ -79,6 +71,24 @@ void command(void)
              input[6] == '\0')
     {
         reboot();
+    }
+    else if (input[0] == 'e' &&
+             input[1] == 'c' &&
+             input[2] == 'h' &&
+             input[3] == 'o' &&
+             input[4] == ' ' || input[4] == '\0')
+    {
+        print(input + 5);
+        print(" \n");
+    }
+    else if (input[0] == 'p' &&
+             input[1] == 'a' &&
+             input[2] == 'n' &&
+             input[3] == 'i' &&
+             input[4] == 'c' &&
+             input[5] == '\0')
+    {
+        panic();
     }
     else if (input_pos > 0)
     {

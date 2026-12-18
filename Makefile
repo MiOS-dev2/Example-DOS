@@ -28,13 +28,7 @@ $(BUILD)/kernel.o: lib/kernel.c | $(BUILD)
 $(BUILD)/cmd.o: lib/cmd.c | $(BUILD)
 	$(CC) $(CFLAGS) -c $< -o $@
 
-$(BUILD)/font.o: lib/font.c | $(BUILD)
-	$(CC) $(CFLAGS) -c $< -o $@
-
-$(BUILD)/com.o: lib/com.c | $(BUILD)
-	$(CC) $(CFLAGS) -c $< -o $@
-
-$(BUILD)/kernel.elf: $(BUILD)/kernel.o $(BUILD)/cmd.o $(BUILD)/font.o $(BUILD)/com.o
+$(BUILD)/kernel.elf: $(BUILD)/kernel.o $(BUILD)/cmd.o
 	$(LD) -m elf_i386 -T linker.ld -nostdlib -o $@ $^
 
 $(BUILD)/kernel.bin: $(BUILD)/kernel.elf
